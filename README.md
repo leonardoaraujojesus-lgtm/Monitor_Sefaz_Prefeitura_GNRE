@@ -10,13 +10,21 @@ Monitor de disponibilidade para Windows dos serviços fiscais brasileiros, em tr
 
 Usa o certificado digital A1 do próprio usuário (repositório do Windows ou arquivo `.pfx`). Faz só consultas de leitura (status do serviço, WSDL, configuração da UF): **não emite nem envia nota, guia ou dado fiscal**.
 
+![Painel SEFAZ](docs/PainelSefaz_divulgacao.png)
+
 > Projeto independente. Não tem ligação com a SEFAZ, a Receita Federal, a SEFAZ-PE nem com os provedores de NFS-e citados.
 
 ## Download
 
-Baixe o `PainelSefaz.exe` na página de [Releases](https://github.com/leonardoaraujojesus-lgtm/Monitor_Sefaz_Prefeitura_GNRE/releases) e execute. Precisa do Windows 10/11 (usa o .NET Framework 4.8 que já vem no Windows). Não há instalador.
+**[⬇ Baixar o PainelSefaz.exe (última versão)](https://github.com/leonardoaraujojesus-lgtm/Monitor_Sefaz_Prefeitura_GNRE/releases/latest/download/PainelSefaz.exe)**
 
-Confira o hash SHA-256 publicado junto da release antes de executar:
+Ou abra a página de [Releases](https://github.com/leonardoaraujojesus-lgtm/Monitor_Sefaz_Prefeitura_GNRE/releases/latest) e clique em `PainelSefaz.exe` em **Assets**.
+
+> O botão verde **Code > Download ZIP** e os arquivos "Source code" da release trazem **só o código-fonte**, sem o executável. O `.exe` é gerado automaticamente pelo GitHub Actions e fica apenas na página de Releases.
+
+Precisa do Windows 10/11 (usa o .NET Framework 4.8 que já vem no Windows). Não há instalador: basta executar.
+
+Confira o hash SHA-256 publicado junto da release (`PainelSefaz.exe.sha256`) antes de executar:
 
 ```powershell
 Get-FileHash .\PainelSefaz.exe -Algorithm SHA256
