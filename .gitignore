@@ -1,0 +1,43 @@
+# Saída de compilação
+bin/
+obj/
+out/
+publish/
+*.exe
+*.dll
+*.pdb
+*.zip
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userprefs
+
+# Certificados e chaves: NUNCA versionar
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+*.der
+*.p7b
+
+# Dados locais do programa (ficam em %LOCALAPPDATA%\PainelSefaz, mas por garantia)
+certificado.cfg
+*_cadastro.json
+historico*.csv
+contornos/
+
+# Segredos e variáveis de ambiente
+.env
+.env.*
+*.secret
+
+# Sistema
+Thumbs.db
+Desktop.ini
+.DS_Store

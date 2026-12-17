@@ -1,0 +1,40 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write   # necessário para anexar o .exe na release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compilar
+        run: dotnet build src -c Release -o out
+      - name: Hash SHA-256
+        shell: pwsh
+        run: |
+          (Get-FileHash out/PainelSefaz.exe -Algorithm SHA256).Hash.ToLower() + "  PainelSefaz.exe" | Set-Content out/PainelSefaz.exe.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PainelSefaz
+          path: |
+            out/PainelSefaz.exe
+            out/PainelSefaz.exe.sha256
+      - name: Publicar release (só em tag vX.Y.Z)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/PainelSefaz.exe
+            out/PainelSefaz.exe.sha256

@@ -1,0 +1,99 @@
+PAINEL SEFAZ - NF-e modelo 55 e NFS-e
+
+Executar: PainelSefaz.exe (Windows 10/11, usa o .NET Framework 4.8 do próprio Windows).
+
+Certificado: a lista mostra os certificados ICP-Brasil válidos do repositório "Pessoal" do
+computador (certlm.msc) e do usuário logado (certmgr.msc), com empresa, CNPJ e vencimento.
+Para usar um certificado do computador, o usuário precisa ter permissão de Leitura na chave
+privada (certlm.msc > Todas as Tarefas > Gerenciar Chaves Privadas).
+"Abrir .pfx" usa um arquivo sem instalá-lo (por exemplo, o mesmo configurado no TaxPlus).
+Com "Lembrar" marcado, o caminho e a senha cifrada pelo Windows ficam em
+%LOCALAPPDATA%\PainelSefaz\certificado.cfg. Para esquecer, apague esse arquivo.
+
+Monitoramento: defina o intervalo (3 a 120 min) e clique em "Iniciar monitoramento". Vale para o
+ambiente e o certificado escolhidos no início e só funciona com o programa aberto.
+
+Histórico: %LOCALAPPDATA%\PainelSefaz\historico.csv
+Intervalo mínimo entre consultas do mesmo ambiente: 3 minutos (vale enquanto o programa está aberto).
+
+Compilar: abrir src\PainelSefaz.csproj no Visual Studio ou "dotnet build src -c Release".
+
+Mapa: @svg-maps/brazil 2.0.0, Victor Cazanave, licença CC BY 4.0, convertido para polígonos.
+
+
+==================== ABA NFS-e (nova) ====================
+
+O certificado escolhido no topo da janela vale para as duas abas.
+
+O que monitora: o ambiente nacional (ADN e Sefin Nacional), as 27 capitais e os municípios que você adicionar.
+Cada consulta é um GET leve na URL do serviço, com o certificado A1 (sem enviar nota nem dado fiscal).
+Intervalo mínimo entre rodadas: 3 minutos. No mesmo servidor as chamadas são em série, com 1 s entre elas.
+
+Estados:
+  No ar        o serviço respondeu como esperado (WSDL válido ou resposta do servidor, conforme o critério).
+  Lento        respondeu, mas acima de 3 s.
+  Protegido    a resposta é um desafio anti-robô (Cloudflare, Akamai, Imperva). Não há leitura confiável:
+               o painel NÃO tenta contornar a proteção e mostra cinza, em vez de "no ar" ou "fora do ar".
+               O Cloudflare 52x (origem inalcançável) é tratado como fora do ar.
+  Verificar    resposta inesperada: 404 (URL errada), 500, redirecionamento, falha de TLS, conteúdo que não é WSDL.
+  Fora do ar   DNS, conexão recusada, tempo esgotado, 502/503/504.
+  Sem URL      local sem URL e sem identificador para o modelo do provedor (não é consultado).
+Atrás de Cloudflare o tempo medido pode ser o da borda e não o da origem; o detalhe avisa quando isso ocorre.
+
+Cadastro: %LOCALAPPDATA%\PainelSefaz\nfse_cadastro.json
+  - Provedores (GISS, ISSNet, Nota Control, Betha, IPM...): critério de "no ar" e modelo de URL com {slug}.
+  - Locais: ADN, Sefin Nacional, as 27 capitais e os municípios adicionados.
+  Adicionar/Editar/Remover/Testar selecionado ficam na própria aba; "Abrir cadastro" abre o JSON no Bloco de Notas
+  (provedores só se editam ali) e "Recarregar" relê o arquivo. Se o JSON tiver erro, o arquivo não é sobrescrito.
+  Para um município novo: informe UF, código IBGE (7 dígitos), provedor e o identificador da URL (ex.: goiania), ou a
+  URL completa. A janela mostra a URL efetiva e tem "Testar URL".
+Histórico: %LOCALAPPDATA%\PainelSefaz\historico_nfse.csv
+
+Mapa aprofundado: clique num estado para ampliá-lo; a capital (e os municípios adicionados) aparecem destacados
+com a cor do estado do serviço. Clique no município para ver o contorno ampliado, com provedor, estado e tempo.
+"Voltar" (ou botão direito) retorna um nível. Contornos: malhas do IBGE (as 27 capitais vão embutidas);
+municípios adicionados têm o contorno baixado do IBGE uma vez e guardado em %LOCALAPPDATA%\PainelSefaz\contornos.
+
+URLs de prefeituras (16/12/2026): o cadastro padrão traz 101 municípios com URL de web service, a capital e até
+3 dos maiores municípios de cada UF (o DF tem só Brasília; AM, AP, PI e RR têm 3 com URL conhecida).
+  Fonte: ACBrNFSeXServicos.ini do Projeto ACBr (github.com/frones/ACBr). A observação de cada local mostra o provedor,
+  o leiaute e a data da última atualização registrada lá. Goiânia mantém a URL ISSNet já levantada.
+  Critério: qualquer resposta HTTP do servidor (os endereços são de envio de lote/SOAP, não de WSDL).
+  Atenção: com a adesão dos municípios ao emissor nacional, parte desses endereços pode ter sido desativada depois da
+  última atualização do ACBr. "Fora do ar" ou "Verificar" num município pode significar URL antiga: confira com
+  "Testar selecionado" e corrija em Editar. Onde a URL é comum a todos os municípios do provedor (Betha, Ginfes, Kalana,
+  Tributus), a observação avisa: o resultado mede o provedor, não a prefeitura.
+  Um nfse_cadastro.json já existente é completado automaticamente (capitais sem URL recebem a URL; municípios novos
+  são acrescentados; o que você editou não muda).
+GISS e o ambiente nacional exigem certificado de cliente: sem o A1 o servidor recusa a conexão.
+
+
+==================== ABA GNRE (16/12/2026) ====================
+
+Segue o padrão da aba NFS-e (mesmos botões, cores, intervalo mínimo de 3 minutos e certificado do topo), mas a GNRE
+é tratada por UF: cada estado decide se usa a GNRE Online, quais receitas aceita e o que exige em cada guia.
+
+O que monitora:
+  - Cada uma das 27 UFs, com a consulta oficial de configuração da UF (GnreConfigUF, SOAP, só leitura: não envia lote
+    nem guia). A resposta diz, para aquela UF:
+      450        UF habilitada: o detalhe lista as receitas aceitas, o que cada uma exige (documento de origem, FECP,
+                 destinatário...), o leiaute (1.00/2.00) e os limites por lote.
+      453/454/455  UF não cadastrada, não habilitada ou sem receita habilitada no ambiente: estado "Fora da GNRE"
+                 (lilás no mapa). Não é falha.
+  - Sistemas próprios: São Paulo (DARE-SP) e Espírito Santo (DUA eletrônico), que não emitem GNRE pelo portal nacional.
+  - Os web services nacionais (Recepção de lote, Resultado do lote, Configuração) pelo WSDL e a página do Portal GNRE.
+    Esses aparecem na lista com UF "BR" e NÃO pintam os estados no mapa.
+
+Mapa: cada estado mostra o pior resultado dos seus próprios itens. "Fora da GNRE" pesa menos que o sistema estadual
+(ex.: SP fica verde se o DARE-SP estiver no ar, mesmo fora da GNRE).
+
+Endereços (produção / homologação):
+  https://www.gnre.pe.gov.br/gnreWS/services/{GnreLoteRecepcao | GnreResultadoLote | GnreConfigUF}
+  https://www.testegnre.pe.gov.br/gnreWS/services/...
+"Adicionar" inclui outra URL. Em "Tipo de consulta", escolha "GET na URL" ou "GNRE: configuração da UF (SOAP)".
+Cadastro:  %LOCALAPPDATA%\PainelSefaz\gnre_cadastro.json  (um cadastro da versão anterior é completado
+           automaticamente com as 27 UFs e os sistemas estaduais, sem perder o que você editou)
+Histórico: %LOCALAPPDATA%\PainelSefaz\historico_gnre.csv
+
+Correção (16/12/2026): na janela Adicionar/Editar das abas NFS-e e GNRE, a área do resultado do "Testar URL" ficava
+por cima dos botões OK, Cancelar e Testar URL e engolia os cliques. Os botões agora ficam abaixo de todo o conteúdo.
